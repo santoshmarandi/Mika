@@ -7,11 +7,14 @@ import com.wangzan101.mika.core.model.chatgpt.SignInFailure
 import com.wangzan101.mika.core.model.chatgpt.signInWithChatGpt
 import com.wangzan101.mika.core.model.ModelListResult
 import com.wangzan101.mika.core.model.ModelRole
+import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.model.oauth.AccountSignInException
 import com.wangzan101.mika.core.model.oauth.AccountSignInFailure
+import com.wangzan101.mika.core.model.oauth.AntigravityAuth
 import com.wangzan101.mika.core.model.oauth.DeviceChallenge
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
 import com.wangzan101.mika.core.model.oauth.XaiAuth
+import com.wangzan101.mika.core.model.oauth.signInWithAntigravity
 import com.wangzan101.mika.core.model.oauth.signInWithOpenRouter
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.AccountOutcome
@@ -19,12 +22,15 @@ import com.wangzan101.mika.settings.DevicePrompt
 import com.wangzan101.mika.settings.ModelOptions
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderConfig
+import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.antigravityProvider
 import com.wangzan101.mika.settings.chatGptProvider
 import com.wangzan101.mika.settings.chatGptRegistration
 import com.wangzan101.mika.settings.chatGptSession
 import com.wangzan101.mika.settings.connectAccount
 import com.wangzan101.mika.settings.connectChatGpt
 import com.wangzan101.mika.settings.connectOpenRouter
+import com.wangzan101.mika.settings.headers
 import com.wangzan101.mika.settings.listModels
 import com.wangzan101.mika.settings.openRouterAccount
 import com.wangzan101.mika.settings.rememberChatGptClient
@@ -113,6 +119,7 @@ fun ModelSetupViewModel.signInWithAccount(provider: AccountProvider) {
                 val (p, listed) = when (provider) {
                     AccountProvider.Xai -> connectXai(browser)
                     AccountProvider.OpenRouter -> connectOpenRouter(browser)
+                    AccountProvider.Antigravity -> connectAntigravity(browser)
                 }
                 if (!store.roles.value.hasMain) {
                     val options = ModelOptions.ofProvider(p, store.list())
@@ -153,6 +160,19 @@ internal suspend fun ModelSetupViewModel.connectOpenRouter(browser: SignInBrowse
     return store.connectOpenRouter(key, (listed as? ModelListResult.Ok)?.models ?: existing?.models.orEmpty()) to listed
 }
 
+/** Antigravity Google OAuth 登录,列出模型,存成(或更新)那一家。 */
+internal suspend fun ModelSetupViewModel.connectAntigravity(browser: SignInBrowser): Pair<Provider, ModelListResult> {
+    val session = signInWithAntigravity(store.antigravityAuth, browser::open, page = { e -> browser.page(e?.let(ModelsCopy::accountFailure)) })
+    val existing = store.antigravityProvider()
+    val base = session.apiBase.ifBlank { AntigravityAuth.API_BASE }
+    val listed = if (store.modelLister === ProviderStore.DEFAULT_MODEL_LISTER) {
+        ProviderStore.catalog.antigravity(base, session.accessToken, session.accountId, store.headers(null, ModelSession.fresh()))
+    } else {
+        store.listModels(ProviderConfig.Kind.Antigravity, base, session.accessToken)
+    }
+    return store.connectAccount(session, (listed as? ModelListResult.Ok)?.models ?: existing?.models.orEmpty()) to listed
+}
+
 /** 把短码留在界面上。打开浏览器由登录流程自己做,这里不再开一次。 */
 internal fun ModelSetupViewModel.publishDevice(c: DeviceChallenge) {
     val openUrl = c.verificationUriComplete ?: c.verificationUri
@@ -171,12 +191,16 @@ fun ModelSetupViewModel.dismissAccountFailure() = _state.update { it.copy(accoun
 /** 详情页打开过了。 */
 fun ModelSetupViewModel.signedInShown() = _state.update { it.copy(signedInProvider = null) }
 
-/** 退出账号登录:xAI 清本机令牌,OpenRouter 删本机的 Key;服务商和用途留着,再登录接着用。 */
+/** 退出账号登录:xAI、Antigravity 清本机令牌,OpenRouter 删本机的 Key;服务商和用途留着,再登录接着用。 */
 fun ModelSetupViewModel.signOutAccount(providerId: String) {
     scope.launch {
         withContext(io) {
             val p = store.provider(providerId) ?: return@withContext
-            if (p.kind == ProviderConfig.Kind.Xai) store.signOutAccount(providerId) else store.signOutOpenRouter(providerId)
+            if (p.kind == ProviderConfig.Kind.Xai || p.kind == ProviderConfig.Kind.Antigravity) {
+                store.signOutAccount(providerId)
+            } else {
+                store.signOutOpenRouter(providerId)
+            }
         }
         _state.update { snapshot(it.copy(listing = it.listing - providerId)) }
     }

@@ -70,7 +70,7 @@ fun ModelSetupViewModel.ensureListed() {
 /** 退出了登录的列不了模型,等再登录。 */
 internal fun ModelSetupViewModel.listable(p: Provider) = if (p.signIn != null) store.hasKey(p.id) else when (p.kind) {
     ProviderConfig.Kind.ChatGpt -> store.chatGptSession(p.id)?.signedIn == true
-    ProviderConfig.Kind.Xai -> store.accountSession(p.id)?.signedIn == true
+    ProviderConfig.Kind.Xai, ProviderConfig.Kind.Antigravity -> store.accountSession(p.id)?.signedIn == true
     else -> true
 }
 
@@ -146,7 +146,7 @@ fun ModelSetupViewModel.removeProvider(providerId: String) {
             // ChatGPT 的先在服务端注销登录,再删
             when (store.provider(providerId)?.kind) {
                 ProviderConfig.Kind.ChatGpt -> store.signOutChatGpt(providerId)
-                ProviderConfig.Kind.Xai -> store.signOutAccount(providerId)
+                ProviderConfig.Kind.Xai, ProviderConfig.Kind.Antigravity -> store.signOutAccount(providerId)
                 else -> Unit
             }
             // OpenRouter 授权来的 Key 随服务商一起删;OpenRouter 那边的 Key 要用户自己到 Keys 页面删

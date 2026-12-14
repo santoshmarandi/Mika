@@ -199,6 +199,15 @@
     <string name="signin_sign_out_note">يمحو تسجيل الدخول على هذا الهاتف فقط</string>
     <string name="signin_busy">هناك عملية تسجيل دخول أخرى جارية. أكملها أو ألغها أولًا.</string>
     <string name="signin_openrouter_name">%1$s (تم تسجيل الدخول)</string>
+    <string name="signin_row_antigravity">سجّل الدخول بحساب Google لاستخدام نماذج Gemini وClaude</string>
+    <string name="signin_antigravity_title">تسجيل الدخول عبر Antigravity</string>
+    <string name="signin_antigravity_body">يستخدم حساب Google الخاص بك للوصول إلى Gemini وClaude ونماذج Antigravity الأخرى.</string>
+    <string name="signin_antigravity_risk">يستخدم مسار OAuth الخاص بـ Antigravity. قد تقيّد Google استخدام الجهات الخارجية.</string>
+    <string name="signin_antigravity_authorize">المتابعة باستخدام Google</string>
+    <string name="signin_antigravity_waiting">سجّل الدخول بحساب Google في المتصفح ثم عد إلى Mika.</string>
+    <string name="signin_antigravity_manage">فتح أذونات حساب Google</string>
+    <string name="signin_antigravity_signed_in_note">تستخدم الطلبات حصة حساب Google Antigravity الخاص بك.</string>
+    <string name="signin_antigravity_signed_out_note">لإلغاء الوصول بالكامل، أزل الإذن من إعدادات أذونات حساب Google.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">تحويل الكلام إلى نص</string>

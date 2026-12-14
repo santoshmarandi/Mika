@@ -185,6 +185,15 @@
     <string name="signin_sign_out_note">Only clears the sign-in on this phone</string>
     <string name="signin_busy">Another sign-in is in progress. Finish or cancel it first.</string>
     <string name="signin_openrouter_name">%1$s (signed in)</string>
+    <string name="signin_row_antigravity">Sign in with Google for Gemini and Claude models</string>
+    <string name="signin_antigravity_title">Sign in with Antigravity</string>
+    <string name="signin_antigravity_body">Uses your Google account to access Gemini, Claude, and other Antigravity models.</string>
+    <string name="signin_antigravity_risk">This uses Antigravity\'s OAuth sign-in flow. Google may limit third-party usage or require an active Antigravity entitlement.</string>
+    <string name="signin_antigravity_authorize">Continue with Google</string>
+    <string name="signin_antigravity_waiting">Sign in with Google in the browser, then come back to Mika.</string>
+    <string name="signin_antigravity_manage">Open Google Account permissions</string>
+    <string name="signin_antigravity_signed_in_note">Requests use your Google Antigravity account quota.</string>
+    <string name="signin_antigravity_signed_out_note">To revoke access completely, remove the authorization in Google Account permissions.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">Speech to text</string>

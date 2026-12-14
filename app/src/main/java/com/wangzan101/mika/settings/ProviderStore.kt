@@ -17,6 +17,7 @@ import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ToolSpec
 import com.wangzan101.mika.core.net.NetProxy
 import com.wangzan101.mika.core.model.oauth.AccountTokens
+import com.wangzan101.mika.core.model.oauth.AntigravityAuth
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
 import com.wangzan101.mika.core.model.oauth.XaiAuth
 import com.wangzan101.mika.core.model.usage.ProactiveBudget
@@ -60,13 +61,15 @@ class ProviderStore(
     /** 发给模型服务的 User-Agent;App 给 `Mika/<版本>`。 */
     internal val userAgent: String = "Mika",
     /** 列模型:接口类型、地址、Key、每个请求都带的头。 */
-    internal val modelLister: suspend (ProviderConfig.Kind, String, String?, Map<String, String>) -> ModelListResult = ::listAvailable,
+    internal val modelLister: suspend (ProviderConfig.Kind, String, String?, Map<String, String>) -> ModelListResult = DEFAULT_MODEL_LISTER,
     /** 「用 ChatGPT 登录」的授权服务(换令牌、刷新、注销)。 */
     val chatGptAuth: ChatGptAuth = defaultChatGptAuth,
     /** xAI 订阅登录(设备码、刷新)。 */
     val xaiAuth: XaiAuth = defaultXaiAuth,
     /** OpenRouter 账号授权(换 Key)。 */
     val openRouterAuth: OpenRouterAuth = defaultOpenRouterAuth,
+    /** Antigravity Google OAuth 登录与令牌刷新。 */
+    val antigravityAuth: AntigravityAuth = defaultAntigravityAuth,
     /** 主动能力今天已报告的 Token(各服务商合计)、它的每日预算、今天已发出的请求数;每次请求前实时读。 */
     internal val proactiveUsage: () -> Long = { 0L },
     internal val proactiveLimit: () -> Long = { ProactiveBudget.DEFAULT_DAILY_LIMIT },
@@ -203,16 +206,21 @@ class ProviderStore(
         internal val defaultChatGptAuth by lazy { ChatGptAuth(shortHttp) }
         internal val defaultOpenRouterAuth by lazy { OpenRouterAuth(shortHttp) }
         internal val defaultXaiAuth by lazy { XaiAuth(shortHttp) }
+        internal val defaultAntigravityAuth by lazy { AntigravityAuth(shortHttp) }
+        internal val DEFAULT_MODEL_LISTER: suspend (ProviderConfig.Kind, String, String?, Map<String, String>) -> ModelListResult = ::listAvailable
 
         /** ChatGPT 服务商的名字(品牌名,不随界面语言变)。 */
         const val CHATGPT_NAME = "ChatGPT"
         /** 用 xAI 账号登录的服务商的名字(品牌名,不随界面语言变)。和填 Key 的「xAI」预设不是同一家。 */
         const val XAI_NAME = "xAI / Grok"
+        /** 用 Antigravity 登录的服务商名字。 */
+        const val ANTIGRAVITY_NAME = "Antigravity"
         /** 用 OpenRouter 账号授权的服务商:名字和预设一样,[Provider.signIn] 标成这个。 */
         const val OPENROUTER_NAME = "OpenRouter"
         const val OPENROUTER_SIGN_IN = "openrouter"
         /** 出错说明里怎么称呼这家的登录。 */
         internal const val XAI_ACCOUNT = "xAI"
+        internal const val ANTIGRAVITY_ACCOUNT = "Antigravity"
 
         /**
          * 试调用:临时配置的 id、系统提示、那句话、试用的工具、回复上限。
@@ -234,14 +242,15 @@ class ProviderStore(
                     catalog.openAiCompat(baseUrl, apiKey, headers)
                 ProviderConfig.Kind.Anthropic -> catalog.anthropic(baseUrl, apiKey.orEmpty(), headers)
                 ProviderConfig.Kind.Gemini -> catalog.gemini(baseUrl, apiKey.orEmpty(), headers)
+                ProviderConfig.Kind.Antigravity -> catalog.antigravity(baseUrl, apiKey.orEmpty(), headers = headers)
             }
 
         /**
          * 调用这个模型用哪种适配器、交给它什么 Base URL。建模型([buildModel])和给思考档位([ReasoningOptions])都按它。
-         * 订阅登录(xAI)固定走这一家的接口,不跟模型列表里写的别的协议走,免得把订阅转去另一个接口。
+         * 订阅登录(xAI、Antigravity)固定走这一家的接口,不跟模型列表里写的别的协议走,免得把订阅转去另一个接口。
          */
         internal fun adapterFor(cfg: ProviderConfig, endpoint: ModelEndpoint?): Pair<ProviderConfig.Kind, String> =
-            if (endpoint == null || cfg.kind == ProviderConfig.Kind.Xai) cfg.kind to cfg.baseUrl
+            if (endpoint == null || cfg.kind == ProviderConfig.Kind.Xai || cfg.kind == ProviderConfig.Kind.Antigravity) cfg.kind to cfg.baseUrl
             else ProviderConfig.Kind.of(endpoint.protocol) to endpoint.adapterBaseUrl
 
         /** 产品里的那份(App 建):配置在 files/settings 下,Key 用 Android 密钥库加密,用量记到 [usage]。 */

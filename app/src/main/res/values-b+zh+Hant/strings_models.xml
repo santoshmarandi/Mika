@@ -180,6 +180,15 @@
     <string name="signin_sign_out_note">只清這臺手機上的登入資訊</string>
     <string name="signin_busy">另一個登入還沒結束，先完成或取消它。</string>
     <string name="signin_openrouter_name">%1$s（帳號登入）</string>
+    <string name="signin_row_antigravity">用 Google 帳號登入，使用 Gemini 與 Claude 等模型</string>
+    <string name="signin_antigravity_title">用 Antigravity 帳號登入</string>
+    <string name="signin_antigravity_body">用你的 Google 帳號授權後，即可使用 Antigravity 提供的 Gemini、Claude 等模型。</string>
+    <string name="signin_antigravity_risk">此登入借用 Antigravity 的 OAuth 授權入口，Google 可能會限制第三方用戶端呼叫，或要求帳號具備相應權限。</string>
+    <string name="signin_antigravity_authorize">使用 Google 帳號繼續</string>
+    <string name="signin_antigravity_waiting">請在瀏覽器裡完成 Google 登入，再回到 Mika。</string>
+    <string name="signin_antigravity_manage">開啟 Google 帳號權限頁面</string>
+    <string name="signin_antigravity_signed_in_note">請求使用你的 Google Antigravity 帳號額度。</string>
+    <string name="signin_antigravity_signed_out_note">要徹底撤銷授權，請到 Google 帳號權限頁面移除連線。</string>
 
     <!-- 設定 › 模型：語音轉文字這個用途和它的選擇頁 -->
     <string name="role_speech">語音轉文字</string>

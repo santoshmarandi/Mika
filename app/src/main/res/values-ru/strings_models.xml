@@ -189,6 +189,15 @@
     <string name="signin_sign_out_note">Выход только на этом телефоне</string>
     <string name="signin_busy">Уже идёт другой вход. Сначала завершите или отмените его.</string>
     <string name="signin_openrouter_name">%1$s (вход выполнен)</string>
+    <string name="signin_row_antigravity">Войдите через Google для доступа к Gemini и Claude</string>
+    <string name="signin_antigravity_title">Вход через Antigravity</string>
+    <string name="signin_antigravity_body">Использует аккаунт Google для доступа к моделям Gemini, Claude и другим моделям Antigravity.</string>
+    <string name="signin_antigravity_risk">Используется OAuth-поток Antigravity. Google может ограничить сторонний доступ или потребовать активную лицензию.</string>
+    <string name="signin_antigravity_authorize">Продолжить с Google</string>
+    <string name="signin_antigravity_waiting">Войдите в Google в браузере и вернитесь в Mika.</string>
+    <string name="signin_antigravity_manage">Открыть разрешения аккаунта Google</string>
+    <string name="signin_antigravity_signed_in_note">Запросы используют квоту вашего аккаунта Google Antigravity.</string>
+    <string name="signin_antigravity_signed_out_note">Чтобы полностью отозвать доступ, удалите разрешение в настройках аккаунта Google.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">Распознавание речи</string>

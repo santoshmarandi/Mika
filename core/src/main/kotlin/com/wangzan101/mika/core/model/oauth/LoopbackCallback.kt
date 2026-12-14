@@ -16,7 +16,10 @@ import java.net.URLDecoder
  * `http://127.0.0.1:<端口>/auth/callback?…`(或写成 localhost),这里读出参数,把这次登录做完(换令牌、核对)再回一页结果;做的期间浏览器那边
  * 一直等着这个连接。别的路径(如浏览器顺手要的图标)回 404。只收一次回调;用完或放弃都要 [close]。
  */
-class LoopbackCallback private constructor(private val server: ServerSocket) : Closeable {
+class LoopbackCallback private constructor(
+    private val server: ServerSocket,
+    private val path: String = PATH,
+) : Closeable {
     val port: Int get() = server.localPort
 
     // 找无线调试端口时扫本机,别扫到自己这个监听
@@ -24,7 +27,7 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
     val redirectUri: String get() = redirectUri(HOST)
 
     /** 回调地址写成 [host](`127.0.0.1` 或 `localhost`,都指本机):有的服务只认其中一种写法。 */
-    fun redirectUri(host: String): String = "http://$host:$port$PATH"
+    fun redirectUri(host: String): String = "http://$host:$port$path"
 
     /**
      * 等回调,最多 [timeoutMs];超时为 null。收到回调后先调 [page](可以挂起:在里面把登录做完),
@@ -52,8 +55,8 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
                 }
                 val parts = requestLine.split(' ')
                 val target = parts.getOrNull(1).orEmpty()
-                val path = target.substringBefore('?')
-                if (parts.firstOrNull() != "GET" || path != PATH) {
+                val reqPath = target.substringBefore('?')
+                if (parts.firstOrNull() != "GET" || reqPath != this.path) {
                     respond(s.getOutputStream(), 404, "Not Found", "text/plain", "Not Found")
                     return@use
                 }
@@ -92,8 +95,9 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
         private const val POLL_MS = 300
         private const val READ_TIMEOUT_MS = 5_000
 
-        /** 开一个监听;[port] 为 0 时由系统挑。 */
-        fun open(port: Int = 0): LoopbackCallback = LoopbackCallback(ServerSocket(port, 4, InetAddress.getByName(HOST)))
+        /** 开一个监听;[port] 为 0 时由系统挑,[path] 默认为 [PATH]。 */
+        fun open(port: Int = 0, path: String = PATH): LoopbackCallback =
+            LoopbackCallback(ServerSocket(port, 4, InetAddress.getByName(HOST)), path)
 
         fun parseQuery(query: String): Map<String, String> = query.split('&').filter { it.isNotEmpty() }.associate { kv ->
             val k = kv.substringBefore('=')

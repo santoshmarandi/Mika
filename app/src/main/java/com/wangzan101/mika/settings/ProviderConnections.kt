@@ -84,7 +84,8 @@ fun ProviderStore.setProviderNickname(providerId: String, nickname: String?) {
  * [updateProviderBaseUrl] 和详情页地址行是否可点都只看这一处。
  */
 val Provider.canEditBaseUrl: Boolean
-    get() = kind != ProviderConfig.Kind.ChatGpt && kind != ProviderConfig.Kind.Xai && signIn == null
+    get() = kind != ProviderConfig.Kind.ChatGpt && kind != ProviderConfig.Kind.Xai &&
+        kind != ProviderConfig.Kind.Antigravity && signIn == null
 
 /**
  * 就地修改已保存服务商的接口地址;保留服务商 id、Key 池、模型选择、备援链、模型组与模型级设置,

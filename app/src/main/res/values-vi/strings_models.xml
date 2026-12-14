@@ -180,6 +180,15 @@
     <string name="signin_sign_out_note">Chỉ xóa đăng nhập trên điện thoại này</string>
     <string name="signin_busy">Một lần đăng nhập khác đang diễn ra. Hãy hoàn tất hoặc hủy nó trước.</string>
     <string name="signin_openrouter_name">%1$s (đã đăng nhập)</string>
+    <string name="signin_row_antigravity">Đăng nhập bằng Google để dùng các mô hình Gemini và Claude</string>
+    <string name="signin_antigravity_title">Đăng nhập bằng Antigravity</string>
+    <string name="signin_antigravity_body">Dùng tài khoản Google của bạn để truy cập Gemini, Claude và các mô hình Antigravity khác.</string>
+    <string name="signin_antigravity_risk">Quá trình này dùng luồng OAuth của Antigravity. Google có thể giới hạn việc dùng từ bên thứ ba.</string>
+    <string name="signin_antigravity_authorize">Tiếp tục với Google</string>
+    <string name="signin_antigravity_waiting">Đăng nhập Google trên trình duyệt rồi quay lại Mika.</string>
+    <string name="signin_antigravity_manage">Mở trang quyền Tài khoản Google</string>
+    <string name="signin_antigravity_signed_in_note">Yêu cầu sử dụng hạn mức tài khoản Google Antigravity của bạn.</string>
+    <string name="signin_antigravity_signed_out_note">Để thu hồi quyền truy cập hoàn toàn, hãy xóa quyền trong Tài khoản Google.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">Chuyển giọng nói thành văn bản</string>

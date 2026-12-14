@@ -185,6 +185,15 @@
     <string name="signin_sign_out_note">Yalnızca bu telefondaki oturumu temizler</string>
     <string name="signin_busy">Başka bir oturum açma sürüyor. Önce onu bitirin veya iptal edin.</string>
     <string name="signin_openrouter_name">%1$s (oturum açıldı)</string>
+    <string name="signin_row_antigravity">Gemini ve Claude modelleri için Google ile oturum açın</string>
+    <string name="signin_antigravity_title">Antigravity ile oturum aç</string>
+    <string name="signin_antigravity_body">Gemini, Claude ve diğer Antigravity modellerine erişmek için Google hesabınızı kullanır.</string>
+    <string name="signin_antigravity_risk">Antigravity OAuth akışını kullanır. Google üçüncü taraf erişimini kısıtlayabilir.</string>
+    <string name="signin_antigravity_authorize">Google ile devam et</string>
+    <string name="signin_antigravity_waiting">Tarayıcıda Google ile oturum açıp Mika\'ya dönün.</string>
+    <string name="signin_antigravity_manage">Google Hesabı izinlerini aç</string>
+    <string name="signin_antigravity_signed_in_note">İstekler Google Antigravity hesap kotanızı kullanır.</string>
+    <string name="signin_antigravity_signed_out_note">Erişimi tamamen kaldırmak için Google Hesabı izinlerinden bağlantıyı kaldırın.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">Konuşmadan yazıya</string>

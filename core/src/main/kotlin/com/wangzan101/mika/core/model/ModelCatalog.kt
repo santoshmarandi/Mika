@@ -13,8 +13,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import com.wangzan101.mika.core.model.oauth.AntigravityAuth
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /**
  * 服务商列出的一个模型。能力字段为 null 表示接口没给,由调用方沿用自己的初值,这里不猜。
@@ -201,6 +206,43 @@ class ModelCatalog(private val http: OkHttpClient) {
         ModelListResult.Ok(all.distinctBy { it.id })
     }
 
+    /**
+     * Antigravity Cloud Code 模型列表:`POST {base}/v1internal:fetchAvailableModels`(Bearer + Hub User-Agent)。
+     */
+    suspend fun antigravity(
+        baseUrl: String,
+        apiKey: String,
+        projectId: String = "",
+        headers: Map<String, String> = emptyMap(),
+    ): ModelListResult = run {
+        val url = endpoint(baseUrl, "/v1internal:fetchAvailableModels") ?: return@run badUrl()
+        val body = buildJsonObject {
+            if (projectId.isNotBlank()) put("project", projectId)
+        }.toString().toRequestBody(JSON_MEDIA_TYPE)
+        val req = buildRequest {
+            Request.Builder().url(url).post(body).withHeaders(headers)
+                .header("User-Agent", AntigravityAuth.USER_AGENT)
+                .headerOrReject("Authorization", "Bearer $apiKey")
+                .build()
+        } ?: return@run illegalKey()
+        val root = fetch(req).getOrElse { return@run it.asFailure() }
+        val modelsObj = root["models"] as? JsonObject ?: return@run ModelListResult.Failed(ListFailure.BadResponse)
+        val preferredOrder = (root["agentModelSorts"] as? JsonArray)
+            ?.flatMap { sort ->
+                ((sort as? JsonObject)?.get("groups") as? JsonArray).orEmpty().flatMap { grp ->
+                    ((grp as? JsonObject)?.get("modelIds") as? JsonArray).orEmpty().mapNotNull {
+                        (it as? JsonPrimitive)?.contentOrNull
+                    }
+                }
+            }.orEmpty()
+        val rank = preferredOrder.withIndex().associate { it.value to it.index }
+        val listed = modelsObj.entries.mapNotNull { (id, raw) ->
+            val o = raw as? JsonObject ?: return@mapNotNull null
+            antigravityModel(id, o)
+        }.sortedWith(compareBy<ListedModel> { rank[it.id] ?: Int.MAX_VALUE }.thenBy { it.id })
+        ModelListResult.Ok(listed.distinctBy { it.id })
+    }
+
     suspend fun gemini(baseUrl: String, apiKey: String, headers: Map<String, String> = emptyMap()): ModelListResult = run {
         val base = endpoint(baseUrl.trim().trimEnd('/').removeSuffix("/v1beta"), "/v1beta/models") ?: return@run badUrl()
         val all = mutableListOf<ListedModel>()
@@ -218,6 +260,43 @@ class ModelCatalog(private val http: OkHttpClient) {
             if (token == null) return@run ModelListResult.Ok(all.distinctBy { it.id })
         }
         ModelListResult.Ok(all.distinctBy { it.id })
+    }
+
+    /**
+     * Antigravity Cloud Code 模型列表:`POST {base}/v1internal:fetchAvailableModels`(Bearer + Hub User-Agent)。
+     */
+    suspend fun antigravity(
+        baseUrl: String,
+        apiKey: String,
+        projectId: String = "",
+        headers: Map<String, String> = emptyMap(),
+    ): ModelListResult = run {
+        val url = endpoint(baseUrl, "/v1internal:fetchAvailableModels") ?: return@run badUrl()
+        val body = buildJsonObject {
+            if (projectId.isNotBlank()) put("project", projectId)
+        }.toString().toRequestBody(JSON_MEDIA_TYPE)
+        val req = buildRequest {
+            Request.Builder().url(url).post(body).withHeaders(headers)
+                .header("User-Agent", AntigravityAuth.USER_AGENT)
+                .headerOrReject("Authorization", "Bearer $apiKey")
+                .build()
+        } ?: return@run illegalKey()
+        val root = fetch(req).getOrElse { return@run it.asFailure() }
+        val modelsObj = root["models"] as? JsonObject ?: return@run ModelListResult.Failed(ListFailure.BadResponse)
+        val preferredOrder = (root["agentModelSorts"] as? JsonArray)
+            ?.flatMap { sort ->
+                ((sort as? JsonObject)?.get("groups") as? JsonArray).orEmpty().flatMap { grp ->
+                    ((grp as? JsonObject)?.get("modelIds") as? JsonArray).orEmpty().mapNotNull {
+                        (it as? JsonPrimitive)?.contentOrNull
+                    }
+                }
+            }.orEmpty()
+        val rank = preferredOrder.withIndex().associate { it.value to it.index }
+        val listed = modelsObj.entries.mapNotNull { (id, raw) ->
+            val o = raw as? JsonObject ?: return@mapNotNull null
+            antigravityModel(id, o)
+        }.sortedWith(compareBy<ListedModel> { rank[it.id] ?: Int.MAX_VALUE }.thenBy { it.id })
+        ModelListResult.Ok(listed.distinctBy { it.id })
     }
 
     private fun openAiModel(o: JsonObject): ListedModel? {
@@ -319,6 +398,22 @@ class ModelCatalog(private val http: OkHttpClient) {
             displayName = o.str("displayName").orEmpty(),
             contextTokens = o.int("inputTokenLimit"),
             reasoning = o.bool("thinking"),
+        )
+    }
+
+    private fun antigravityModel(id: String, o: JsonObject): ListedModel? {
+        val cleanId = id.trim().takeIf { it.isNotEmpty() } ?: return null
+        if (o.bool("disabled") == true) return null
+        val lower = cleanId.lowercase()
+        val isImage = "image" in lower || "imagen" in lower
+        return ListedModel(
+            id = cleanId,
+            displayName = (o.str("displayName") ?: o.str("modelName")).orEmpty(),
+            toolCalls = if (isImage) false else true,
+            vision = o.bool("supportsImages"),
+            contextTokens = o.int("maxTokens"),
+            reasoning = o.bool("supportsThinking"),
+            chat = !isImage,
         )
     }
 
@@ -442,6 +537,7 @@ class ModelCatalog(private val http: OkHttpClient) {
     private fun JsonObject.int(k: String): Int? = (this[k] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
 
     private companion object {
+        private val JSON_MEDIA_TYPE = "application/json".toMediaType()
         /** 翻页上限:防止服务端一直给下一页。 */
         const val MAX_PAGES = 10
         /** Anthropic 的 `capabilities.effort` 按字母排;界面按由浅到深排,不认得的排最后。 */

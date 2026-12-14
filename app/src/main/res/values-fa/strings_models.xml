@@ -179,6 +179,15 @@
     <string name="signin_sign_out_note">فقط اطلاعات ورود را در این گوشی پاک می‌کند</string>
     <string name="signin_busy">ورود دیگری در حال انجام است. ابتدا آن را کامل یا لغو کنید.</string>
     <string name="signin_openrouter_name">%1$s (وارد شده)</string>
+    <string name="signin_row_antigravity">برای استفاده از مدل‌های Gemini و Claude با Google وارد شوید</string>
+    <string name="signin_antigravity_title">ورود با Antigravity</string>
+    <string name="signin_antigravity_body">از حساب Google شما برای دسترسی به Gemini، Claude و سایر مدل‌های Antigravity استفاده می‌کند.</string>
+    <string name="signin_antigravity_risk">از جریان OAuth مربوط به Antigravity استفاده می‌کند. ممکن است Google استفاده شخص ثالث را محدود کند.</string>
+    <string name="signin_antigravity_authorize">ادامه با Google</string>
+    <string name="signin_antigravity_waiting">در مرورگر با Google وارد شوید و سپس به Mika برگردید.</string>
+    <string name="signin_antigravity_manage">باز کردن دسترسی‌های حساب Google</string>
+    <string name="signin_antigravity_signed_in_note">درخواست‌ها از سهمیه حساب Google Antigravity شما استفاده می‌کنند.</string>
+    <string name="signin_antigravity_signed_out_note">برای لغو کامل دسترسی، مجوز را در تنظیمات حساب Google حذف کنید.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">گفتار به متن</string>

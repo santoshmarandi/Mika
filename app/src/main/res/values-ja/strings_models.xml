@@ -174,6 +174,15 @@
     <string name="signin_sign_out_note">このスマホのログイン情報だけを消去します</string>
     <string name="signin_busy">別のログインが進行中です。先に完了するか、キャンセルしてください。</string>
     <string name="signin_openrouter_name">%1$s(ログイン済み)</string>
+    <string name="signin_row_antigravity">GoogleアカウントでログインしてGeminiやClaudeなどを利用</string>
+    <string name="signin_antigravity_title">Antigravityでログイン</string>
+    <string name="signin_antigravity_body">Googleアカウントで認証し、AntigravityのGeminiやClaudeなどのモデルを利用します。</string>
+    <string name="signin_antigravity_risk">AntigravityのOAuth認証フローを使用します。Googleによりサードパーティからの利用が制限される場合があります。</string>
+    <string name="signin_antigravity_authorize">Googleで続行</string>
+    <string name="signin_antigravity_waiting">ブラウザでGoogleにログインしてから、Mikaに戻ってください。</string>
+    <string name="signin_antigravity_manage">Googleアカウントの権限を開く</string>
+    <string name="signin_antigravity_signed_in_note">リクエストにはGoogle Antigravityアカウントの枠が使われます。</string>
+    <string name="signin_antigravity_signed_out_note">アクセスを完全に無効にするには、Googleアカウントの権限設定から削除してください。</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">音声文字変換</string>

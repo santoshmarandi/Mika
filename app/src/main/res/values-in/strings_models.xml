@@ -173,6 +173,15 @@
     <string name="signin_sign_out_note">Hanya menghapus data masuk di ponsel ini</string>
     <string name="signin_busy">Proses masuk lain sedang berjalan. Selesaikan atau batalkan dulu.</string>
     <string name="signin_openrouter_name">%1$s (sudah masuk)</string>
+    <string name="signin_row_antigravity">Masuk dengan Google untuk memakai model Gemini dan Claude</string>
+    <string name="signin_antigravity_title">Masuk dengan Antigravity</string>
+    <string name="signin_antigravity_body">Gunakan akun Google Anda untuk mengakses Gemini, Claude, dan model Antigravity lainnya.</string>
+    <string name="signin_antigravity_risk">Proses ini memakai alur OAuth Antigravity. Google dapat membatasi penggunaan pihak ketiga.</string>
+    <string name="signin_antigravity_authorize">Lanjutkan dengan Google</string>
+    <string name="signin_antigravity_waiting">Masuk dengan Google di browser, lalu kembali ke Mika.</string>
+    <string name="signin_antigravity_manage">Buka izin Akun Google</string>
+    <string name="signin_antigravity_signed_in_note">Permintaan memakai kuota akun Google Antigravity Anda.</string>
+    <string name="signin_antigravity_signed_out_note">Untuk mencabut akses sepenuhnya, hapus izin di pengaturan Akun Google Anda.</string>
 
     <string name="role_speech">Ucapan ke teks</string>
     <string name="role_speech_what">Dipakai saat Anda menahan untuk bicara</string>

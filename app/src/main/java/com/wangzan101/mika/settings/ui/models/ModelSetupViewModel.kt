@@ -5,6 +5,7 @@ import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.SignInTarget
 import com.wangzan101.mika.settings.accountSession
+import com.wangzan101.mika.settings.antigravityProvider
 import com.wangzan101.mika.settings.chatGptProvider
 import com.wangzan101.mika.settings.chatGptSession
 import com.wangzan101.mika.settings.hasKey
@@ -129,6 +130,9 @@ class ModelSetupViewModel(
                 store.accountSession(p.id).let { SubscriptionAccount(it?.label.orEmpty(), it?.signedIn == true) }
             },
             openRouterAccount = store.openRouterAccount()?.let { p -> SubscriptionAccount("", store.hasKey(p.id)) },
+            antigravityAccount = store.antigravityProvider()?.let { p ->
+                store.accountSession(p.id).let { SubscriptionAccount(it?.label.orEmpty(), it?.signedIn == true) }
+            },
             speech = speech?.choice?.value ?: SpeechChoice.Auto,
             systemSpeech = systemSpeech(),
             sttCatalog = stt?.takeIf { it.migrated }?.catalog?.state?.value,

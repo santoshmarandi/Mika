@@ -173,6 +173,15 @@
     <string name="signin_sign_out_note">이 휴대전화의 로그인만 지워요</string>
     <string name="signin_busy">다른 로그인이 진행 중이에요. 먼저 마치거나 취소하세요.</string>
     <string name="signin_openrouter_name">%1$s (로그인됨)</string>
+    <string name="signin_row_antigravity">Google 계정으로 로그인하여 Gemini 및 Claude 모델 사용</string>
+    <string name="signin_antigravity_title">Antigravity로 로그인</string>
+    <string name="signin_antigravity_body">Google 계정으로 인증해 Antigravity에서 제공하는 Gemini, Claude 등의 모델을 사용합니다.</string>
+    <string name="signin_antigravity_risk">Antigravity OAuth 로그인 방식을 사용합니다. Google이 제3자 사용을 제한하거나 활성 권한을 요구할 수 있습니다.</string>
+    <string name="signin_antigravity_authorize">Google로 계속하기</string>
+    <string name="signin_antigravity_waiting">브라우저에서 Google에 로그인한 뒤 Mika로 돌아오세요.</string>
+    <string name="signin_antigravity_manage">Google 계정 권한 열기</string>
+    <string name="signin_antigravity_signed_in_note">요청은 Google Antigravity 계정 할당량을 사용합니다.</string>
+    <string name="signin_antigravity_signed_out_note">권한을 완전히 철회하려면 Google 계정 권한 페이지에서 연결을 해제하세요.</string>
 
     <string name="role_speech">음성 텍스트 변환</string>
     <string name="role_speech_what">길게 눌러 말할 때 사용해요</string>

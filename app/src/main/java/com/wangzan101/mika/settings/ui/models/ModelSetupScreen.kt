@@ -2,6 +2,7 @@ package com.wangzan101.mika.settings.ui.models
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
+import com.wangzan101.mika.core.model.oauth.AntigravityAuth
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.voice.SystemSpeech
@@ -220,6 +221,7 @@ fun ModelSetupScreen(
                 LaunchedEffect(p.id) { vm.ensureListed() }
                 val accountKind = when {
                     p.kind == ProviderConfig.Kind.Xai -> SignInKind.Xai
+                    p.kind == ProviderConfig.Kind.Antigravity -> SignInKind.Antigravity
                     p.signIn == ProviderStore.OPENROUTER_SIGN_IN -> SignInKind.OpenRouter
                     else -> null
                 }
@@ -243,6 +245,7 @@ fun ModelSetupScreen(
                         openInBrowser(context, when (accountKind) {
                             SignInKind.Xai -> ModelsCopy.ACCOUNT_MANAGE_URL
                             SignInKind.OpenRouter -> OpenRouterAuth.KEYS_PAGE
+                            SignInKind.Antigravity -> AntigravityAuth.ACCOUNT_MANAGE_URL
                             else -> ChatGptAuth.USAGE_URL
                         })
                     },
@@ -583,7 +586,7 @@ object ModelSetupCopy {
     /** 手填模型名时举的例子,按接口类型(各家模型名的样子不同)。 */
     fun modelExample(kind: ProviderConfig.Kind): String = tr(
         when (kind) {
-            ProviderConfig.Kind.Gemini -> R.string.model_example_gemini
+            ProviderConfig.Kind.Gemini, ProviderConfig.Kind.Antigravity -> R.string.model_example_gemini
             ProviderConfig.Kind.Anthropic -> R.string.model_example_anthropic
             ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt -> R.string.model_example_openai
             ProviderConfig.Kind.Xai -> R.string.model_example_grok

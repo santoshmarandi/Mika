@@ -6,7 +6,9 @@ import com.wangzan101.mika.core.agent.RetryingChatModel
 import com.wangzan101.mika.core.model.MemberKey
 import com.wangzan101.mika.core.model.ModelGroup
 import com.wangzan101.mika.core.model.AnthropicModel
+import com.wangzan101.mika.core.model.AntigravityModel
 import com.wangzan101.mika.core.model.BearerToken
+import com.wangzan101.mika.core.model.oauth.AntigravityAuth
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.ClientHeaders
 import com.wangzan101.mika.core.model.GeminiModel
@@ -306,7 +308,7 @@ internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endp
 private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint: ModelEndpoint?, setup: ClientSetup): ChatModel {
     val (kind, adapterBase) = adapterFor(cfg, endpoint)
     // 订阅登录用服务商当前的地址(登录时可能换过),配置里存的是添加时的
-    val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai) {
+    val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai || cfg.kind == ProviderConfig.Kind.Antigravity) {
         provider(cfg.providerId)?.baseUrl?.takeIf { it.isNotBlank() } ?: adapterBase
     } else adapterBase
     val defaultHttp = http
@@ -352,5 +354,14 @@ private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint
         ProviderConfig.Kind.Xai ->
             ResponsesModel(baseUrl, accountTokensFor(cfg.providerId), cfg.model, caps, http, headers = setup.headers,
                 reasoningEffort = setup.reasoningEffort, accountLogin = XAI_ACCOUNT)
+        ProviderConfig.Kind.Antigravity -> {
+            val projectId = accountSession(cfg.providerId)?.accountId?.takeIf { it.isNotBlank() }
+                ?: AntigravityAuth.DEFAULT_PROJECT_ID
+            AntigravityModel(
+                baseUrl, accountTokensFor(cfg.providerId), projectId, cfg.model, caps, http,
+                headers = setup.headers, maxOutputTokens = setup.maxOutputTokens,
+                reasoningEffort = setup.reasoningEffort,
+            )
+        }
     }
 }

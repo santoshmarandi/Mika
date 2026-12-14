@@ -181,6 +181,15 @@
     <string name="signin_sign_out_note">只清这台手机上的登录信息</string>
     <string name="signin_busy">另一个登录还没结束，先完成或取消它。</string>
     <string name="signin_openrouter_name">%1$s（账号登录）</string>
+    <string name="signin_row_antigravity">用 Google 账号登录，使用 Gemini 和 Claude 等模型</string>
+    <string name="signin_antigravity_title">用 Antigravity 账号登录</string>
+    <string name="signin_antigravity_body">用你的 Google 账号授权后，即可使用 Antigravity 提供的 Gemini、Claude 等模型。</string>
+    <string name="signin_antigravity_risk">此登录借用 Antigravity 的 OAuth 授权入口，Google 可能会限制第三方客户端调用，或要求账号具备相应权限。</string>
+    <string name="signin_antigravity_authorize">使用 Google 账号继续</string>
+    <string name="signin_antigravity_waiting">请在浏览器里完成 Google 登录，再回到 Mika。</string>
+    <string name="signin_antigravity_manage">打开 Google 账号权限页面</string>
+    <string name="signin_antigravity_signed_in_note">请求使用你的 Google Antigravity 账号额度。</string>
+    <string name="signin_antigravity_signed_out_note">要彻底撤销授权，请到 Google 账号权限页面移除连接。</string>
 
     <!-- 设置 › 模型:语音转文字这个用途和它的选择页 -->
     <string name="role_speech">语音转文字</string>

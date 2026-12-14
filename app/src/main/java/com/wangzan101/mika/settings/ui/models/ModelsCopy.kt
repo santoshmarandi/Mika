@@ -238,27 +238,34 @@ object ModelsCopy {
         SignInKind.ChatGpt -> tr(R.string.signin_row_chatgpt)
         SignInKind.Xai -> tr(R.string.signin_row_xai)
         SignInKind.OpenRouter -> tr(R.string.signin_row_openrouter)
+        SignInKind.Antigravity -> tr(R.string.signin_row_antigravity)
     }
 
     fun signInTitle(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_TITLE
         SignInKind.Xai -> tr(R.string.signin_xai_title)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_title)
+        SignInKind.Antigravity -> tr(R.string.signin_antigravity_title)
     }
 
     fun signInBody(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_BODY
         SignInKind.Xai -> tr(R.string.signin_xai_body)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_body)
+        SignInKind.Antigravity -> tr(R.string.signin_antigravity_body)
     }
 
     /** 登录前要先说清的风险(黄底);没有为 null。 */
-    fun signInRisk(kind: SignInKind): String? = if (kind == SignInKind.Xai) tr(R.string.signin_xai_risk) else null
+    fun signInRisk(kind: SignInKind): String? = when (kind) {
+        SignInKind.Xai -> tr(R.string.signin_xai_risk)
+        SignInKind.Antigravity -> tr(R.string.signin_antigravity_risk)
+        else -> null
+    }
 
     /** 登录前的补充说明(灰底);没有为 null。 */
     fun signInInfo(kind: SignInKind): String? = when (kind) {
         SignInKind.ChatGpt -> null
-        SignInKind.Xai -> tr(R.string.signin_stored_note)
+        SignInKind.Xai, SignInKind.Antigravity -> tr(R.string.signin_stored_note)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_note)
     }
 
@@ -266,22 +273,26 @@ object ModelsCopy {
         SignInKind.ChatGpt -> CHATGPT_CONTINUE
         SignInKind.Xai -> tr(R.string.signin_continue)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_authorize)
+        SignInKind.Antigravity -> tr(R.string.signin_antigravity_authorize)
     }
 
     fun signInWaiting(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_WAITING
         SignInKind.Xai -> tr(R.string.signin_xai_starting)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_waiting)
+        SignInKind.Antigravity -> tr(R.string.signin_antigravity_waiting)
     }
 
     fun accountManage(kind: SignInKind) = when (kind) {
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_manage)
+        SignInKind.Antigravity -> tr(R.string.signin_antigravity_manage)
         else -> tr(R.string.account_manage_xai)
     }
 
     /** 账号登录详情下面的说明:在用什么、退出后怎样。 */
     fun accountNote(kind: SignInKind, signedIn: Boolean) = when (kind) {
         SignInKind.OpenRouter -> tr(if (signedIn) R.string.signin_openrouter_signed_in_note else R.string.signin_openrouter_signed_out_note)
+        SignInKind.Antigravity -> tr(if (signedIn) R.string.signin_antigravity_signed_in_note else R.string.signin_antigravity_signed_out_note)
         else -> tr(if (signedIn) R.string.account_signed_in_note_xai else R.string.account_signed_out_note)
     }
 
@@ -431,6 +442,7 @@ object ModelsCopy {
         ProviderConfig.Kind.OpenAiResponses -> "OpenAI Responses"
         ProviderConfig.Kind.ChatGpt -> "ChatGPT"
         ProviderConfig.Kind.Xai -> "xAI Responses"
+        ProviderConfig.Kind.Antigravity -> "Antigravity"
     }
 
     fun shortUrl(url: String) = url.removePrefix("https://").removePrefix("http://")

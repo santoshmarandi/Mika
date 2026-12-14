@@ -184,6 +184,15 @@
     <string name="signin_sign_out_note">Solo borra el inicio de sesión en este teléfono</string>
     <string name="signin_busy">Hay otro inicio de sesión en curso. Termínalo o cancélalo primero.</string>
     <string name="signin_openrouter_name">%1$s (sesión iniciada)</string>
+    <string name="signin_row_antigravity">Inicia sesión con Google para usar modelos Gemini y Claude</string>
+    <string name="signin_antigravity_title">Iniciar sesión con Antigravity</string>
+    <string name="signin_antigravity_body">Usa tu cuenta de Google para acceder a Gemini, Claude y otros modelos de Antigravity.</string>
+    <string name="signin_antigravity_risk">Usa el flujo OAuth de Antigravity. Google puede limitar el uso de terceros o requerir acceso activo.</string>
+    <string name="signin_antigravity_authorize">Continuar con Google</string>
+    <string name="signin_antigravity_waiting">Inicia sesión con Google en el navegador y luego vuelve a Mika.</string>
+    <string name="signin_antigravity_manage">Abrir permisos de la cuenta de Google</string>
+    <string name="signin_antigravity_signed_in_note">Las solicitudes usan la cuota de tu cuenta de Google Antigravity.</string>
+    <string name="signin_antigravity_signed_out_note">Para revocar el acceso por completo, elimina el permiso en tu cuenta de Google.</string>
 
     <!-- Settings > Models: speech-to-text usage and its picker page -->
     <string name="role_speech">Voz a texto</string>

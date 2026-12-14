@@ -31,20 +31,20 @@ data class ProviderConfig(
      * 接口类型。[OpenAiResponses] 用在模型列表给某个模型写明 Responses 协议时、预设「OpenAI」,以及添加自定义服务商时选了它;
      * [ChatGpt] 是用 ChatGPT 账号登录、用套餐额度调用的那一家:凭据是登录(见 [ChatGptSession]),不是 API Key。
      * [Xai] 同样是账号登录(设备码),凭据是登录不是 API Key,调用 xAI 自己的 Responses 接口。
+     * [Antigravity] 是用 Google 账号登录 Antigravity Cloud Code 统一网关,凭据是 OAuth 令牌。
      */
     enum class Kind {
-        OpenAiCompat, Anthropic, Gemini, OpenAiResponses, ChatGpt, Xai;
+        OpenAiCompat, Anthropic, Gemini, OpenAiResponses, ChatGpt, Xai, Antigravity;
 
         /**
          * 这个接口类型发请求走哪种协议。用它筛掉接口写明了不支持的模型,见 [com.wangzan101.mika.settings.ui.models.ModelSetupViewModel]
-         * 的试调用。账号登录的两家(ChatGpt、Xai)都走 Responses;这两家不走那张表单的试调用(登录时已经核对过),
-         * 所以这里只求写对,不影响筛谁。
+         * 的试调用。账号登录的几家不走那张表单的试调用(登录时已经核对过),所以这里只求写对,不影响筛谁。
          */
         val protocol: ModelProtocol
             get() = when (this) {
                 OpenAiCompat -> ModelProtocol.ChatCompletions
                 Anthropic -> ModelProtocol.Messages
-                Gemini -> ModelProtocol.GenerateContent
+                Gemini, Antigravity -> ModelProtocol.GenerateContent
                 OpenAiResponses, ChatGpt, Xai -> ModelProtocol.Responses
             }
 
@@ -149,7 +149,8 @@ data class Provider(
      * [verifiedModels] 里。账号登录的那几家模型名是固定的,不算。服务商页对这样在用的模型给「重新测试」。
      */
     fun untested(model: String): Boolean =
-        kind != ProviderConfig.Kind.ChatGpt && kind != ProviderConfig.Kind.Xai && models?.isEmpty() == true && model !in verifiedModels
+        kind != ProviderConfig.Kind.ChatGpt && kind != ProviderConfig.Kind.Xai && kind != ProviderConfig.Kind.Antigravity &&
+            models?.isEmpty() == true && model !in verifiedModels
 }
 
 /** 就地修改服务商接口地址的结果。 */

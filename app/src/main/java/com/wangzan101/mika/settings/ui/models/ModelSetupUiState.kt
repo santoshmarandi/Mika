@@ -37,11 +37,11 @@ sealed interface ListState {
 data class ChatGptAccount(val email: String, val signedIn: Boolean)
 
 /**
- * 除 ChatGPT 以外用账号登录的几家:xAI / Grok 走设备码(浏览器里核对短码),OpenRouter 走官方的 PKCE 授权(本机回调换 Key)。
+ * 除 ChatGPT 以外用账号登录的几家:xAI / Grok 走设备码(浏览器里核对短码),OpenRouter 和 Antigravity 走 OAuth PKCE(本机回调换令牌/Key)。
  * ChatGPT 的登录另有一套(见 [ModelSetupViewModel.signInWithChatGpt]),界面上和它们并排。
  */
 enum class AccountProvider(val target: SignInTarget) {
-    Xai(SignInTarget.Xai), OpenRouter(SignInTarget.OpenRouter);
+    Xai(SignInTarget.Xai), OpenRouter(SignInTarget.OpenRouter), Antigravity(SignInTarget.Antigravity);
 
     companion object {
         fun of(target: SignInTarget): AccountProvider? = entries.firstOrNull { it.target == target }
@@ -221,7 +221,9 @@ data class ModelSetupUi(
     val xaiAccount: SubscriptionAccount? = null,
     /** 用 OpenRouter 账号授权连上的那一家;没有时为 null。 */
     val openRouterAccount: SubscriptionAccount? = null,
-    /** xAI、OpenRouter 的登录进度。 */
+    /** 已连接的 Antigravity 账号;没有这家时为 null。 */
+    val antigravityAccount: SubscriptionAccount? = null,
+    /** xAI、OpenRouter、Antigravity 的登录进度。 */
     val accountSignIn: AccountSignInUi = AccountSignInUi(),
     /** 刚用账号登录成功的服务商 id:界面打开它的详情页(看账号和模型、设主模型),打开后清掉。 */
     val signedInProvider: String? = null,
@@ -296,10 +298,11 @@ data class ModelSetupUi(
      */
     fun untested(p: Provider): Boolean = p.savedUntested
 
-    /** 用账号登录的这一家已经退出了登录(ChatGPT、xAI 的令牌清了,OpenRouter 的 Key 删了)。 */
+    /** 用账号登录的这一家已经退出了登录(ChatGPT、xAI、Antigravity 的令牌清了,OpenRouter 的 Key 删了)。 */
     fun signedOut(p: Provider): Boolean = when {
         p.kind == ProviderConfig.Kind.ChatGpt -> chatGptAccount?.signedIn != true
         p.kind == ProviderConfig.Kind.Xai -> xaiAccount?.signedIn != true
+        p.kind == ProviderConfig.Kind.Antigravity -> antigravityAccount?.signedIn != true
         p.signIn != null -> p.id !in keyed
         else -> false
     }
