@@ -56,7 +56,7 @@ class LoopbackCallback private constructor(
                 val parts = requestLine.split(' ')
                 val target = parts.getOrNull(1).orEmpty()
                 val reqPath = target.substringBefore('?')
-                if (parts.firstOrNull() != "GET" || reqPath != this.path) {
+                if (parts.firstOrNull() != "GET" || reqPath != this@LoopbackCallback.path) {
                     respond(s.getOutputStream(), 404, "Not Found", "text/plain", "Not Found")
                     return@use
                 }

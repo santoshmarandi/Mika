@@ -206,43 +206,6 @@ class ModelCatalog(private val http: OkHttpClient) {
         ModelListResult.Ok(all.distinctBy { it.id })
     }
 
-    /**
-     * Antigravity Cloud Code 模型列表:`POST {base}/v1internal:fetchAvailableModels`(Bearer + Hub User-Agent)。
-     */
-    suspend fun antigravity(
-        baseUrl: String,
-        apiKey: String,
-        projectId: String = "",
-        headers: Map<String, String> = emptyMap(),
-    ): ModelListResult = run {
-        val url = endpoint(baseUrl, "/v1internal:fetchAvailableModels") ?: return@run badUrl()
-        val body = buildJsonObject {
-            if (projectId.isNotBlank()) put("project", projectId)
-        }.toString().toRequestBody(JSON_MEDIA_TYPE)
-        val req = buildRequest {
-            Request.Builder().url(url).post(body).withHeaders(headers)
-                .header("User-Agent", AntigravityAuth.USER_AGENT)
-                .headerOrReject("Authorization", "Bearer $apiKey")
-                .build()
-        } ?: return@run illegalKey()
-        val root = fetch(req).getOrElse { return@run it.asFailure() }
-        val modelsObj = root["models"] as? JsonObject ?: return@run ModelListResult.Failed(ListFailure.BadResponse)
-        val preferredOrder = (root["agentModelSorts"] as? JsonArray)
-            ?.flatMap { sort ->
-                ((sort as? JsonObject)?.get("groups") as? JsonArray).orEmpty().flatMap { grp ->
-                    ((grp as? JsonObject)?.get("modelIds") as? JsonArray).orEmpty().mapNotNull {
-                        (it as? JsonPrimitive)?.contentOrNull
-                    }
-                }
-            }.orEmpty()
-        val rank = preferredOrder.withIndex().associate { it.value to it.index }
-        val listed = modelsObj.entries.mapNotNull { (id, raw) ->
-            val o = raw as? JsonObject ?: return@mapNotNull null
-            antigravityModel(id, o)
-        }.sortedWith(compareBy<ListedModel> { rank[it.id] ?: Int.MAX_VALUE }.thenBy { it.id })
-        ModelListResult.Ok(listed.distinctBy { it.id })
-    }
-
     suspend fun gemini(baseUrl: String, apiKey: String, headers: Map<String, String> = emptyMap()): ModelListResult = run {
         val base = endpoint(baseUrl.trim().trimEnd('/').removeSuffix("/v1beta"), "/v1beta/models") ?: return@run badUrl()
         val all = mutableListOf<ListedModel>()
